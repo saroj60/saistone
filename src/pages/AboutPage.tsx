@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Compass, Globe2, Linkedin, Mail, MapPin, Phone, Target } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2, Compass, Globe2, Linkedin, Mail, MapPin, Phone, ShieldCheck, Target } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { PageSEO } from '../components/PageSEO';
 import { useSiteData } from '../context/SiteDataContext';
+import { CORE_VALUES } from '../data/siteData';
 
 export function AboutPage() {
-  const { leadership: LEADERSHIP, siteInfo: SITE_INFO, clients } = useSiteData();
+  const { leadership: LEADERSHIP, siteInfo: SITE_INFO, clients, whyChoosePoints } = useSiteData();
   return (
     <div className="bg-white">
       <PageSEO
@@ -104,6 +105,51 @@ export function AboutPage() {
                 “To develop long-term strategic partnerships and transform today’s challenges into
                 tomorrow’s success.”
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Values & Why Choose Us */}
+      <section className="py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <span className="eyebrow">Core Values</span>
+            <h2 className="mt-3 text-3xl font-semibold text-navy-900 sm:text-4xl">
+              Principles That Guide Every Placement
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CORE_VALUES.map((val) => (
+              <div key={val.title} className="card-elevated p-6">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-navy-900">{val.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-navy-700/80">{val.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-16 rounded-3xl bg-navy-950 p-8 text-white sm:p-10 lg:p-12">
+            <span className="eyebrow-light">Why Choose SAI Stone Consultancy</span>
+            <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">
+              Trusted Expertise Built Over 16+ Years
+            </h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              {whyChoosePoints.map((pt) => (
+                <div
+                  key={pt.title}
+                  className="rounded-2xl border border-white/10 bg-white/5 p-5"
+                >
+                  <CheckCircle2 className="h-5 w-5 text-gold-400" />
+                  <h3 className="mt-3 font-sans text-base font-semibold text-white">
+                    {pt.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/70">{pt.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

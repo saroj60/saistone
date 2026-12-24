@@ -7,6 +7,7 @@ import {
   Download,
   ExternalLink,
   HelpCircle,
+  Inbox,
   KeyRound,
   LayoutList,
   Lock,
@@ -26,6 +27,7 @@ import { useSiteData } from '../context/SiteDataContext';
 import type { ClientCompany, LeaderMember, ServiceSector } from '../data/siteData';
 
 type AdminTab =
+  | 'leads'
   | 'general'
   | 'services'
   | 'clients'
@@ -65,7 +67,8 @@ export function AdminPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
-  const [tab, setTab] = useState<AdminTab>('general');
+  const [tab, setTab] = useState<AdminTab>('leads');
+  const [leadFilter, setLeadFilter] = useState<'all' | 'employer' | 'candidate' | 'internship' | 'contact'>('all');
   const [toast, setToast] = useState<string | null>(null);
 
   // Settings password form state
@@ -178,6 +181,7 @@ export function AdminPage() {
   }
 
   const navItems: { id: AdminTab; label: string; icon: typeof Settings; count?: number }[] = [
+    { id: 'leads', label: 'Leads & CVs Inbox', icon: Inbox, count: data.leads.length },
     { id: 'general', label: 'General & Contact', icon: Settings },
     { id: 'services', label: 'Services', icon: Briefcase, count: data.services.length },
     { id: 'clients', label: 'Clients & JV', icon: Building2, count: data.clients.length },
@@ -317,6 +321,170 @@ export function AdminPage() {
 
           {/* Main Editor Panel */}
           <main className="lg:col-span-9">
+            {/* 0. LEADS & APPLICATIONS INBOX */}
+            {tab === 'leads' && (() => {
+              const filteredLeads =
+                leadFilter === 'all'
+                  ? data.leads
+                  : data.leads.filter((l) => l.type === leadFilter);
+
+              const exportCsv = () => {
+                const headers = ['Date', 'Type', 'Status', 'Name', 'Email', 'Phone', 'Summary', 'CV File'];
+                const rows = filteredLeads.map((l) => [
+                  new Date(l.createdAt).toLocaleString(),
+                  l.type,
+                  l.status,
+                  l.name,
+                  l.email,
+                  l.phone,
+                  l.summary,
+                  l.cvFileName || '',
+                ]);
+                const csv = [headers, ...rows]
+                  .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+                  .join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `saistone-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Leads exported to CSV');
+              };
+
+              return (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm">
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold text-navy-900">
+                        Leads &amp; Applications Inbox ({filteredLeads.length})
+                      </h2>
+                      <p className="text-xs text-navy-600">
+                        Every Employer Enquiry, Candidate Registration, and Internship submission is logged here.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {data.leads.length > 0 && (
+                        <>
+                          <button type="button" onClick={exportCsv} className="btn-gold !px-4 !py-2 text-xs">
+                            <Download className="h-3.5 w-3.5" /> Export CSV
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm('Clear all saved leads from this browser?')) {
+                                data.clearLeads();
+                                showToast('Leads cleared');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Clear All
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Filter pills */}
+                  <div className="flex flex-wrap gap-2">
+                    {(['all', 'employer', 'candidate', 'internship', 'contact'] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setLeadFilter(f)}
+                        className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
+                          leadFilter === f
+                            ? 'bg-navy-900 text-white'
+                            : 'border border-navy-900/15 bg-white text-navy-700 hover:border-gold-400'
+                        }`}
+                      >
+                        {f === 'all' ? 'All Leads' : f}
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredLeads.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-navy-900/20 bg-white p-12 text-center">
+                      <Inbox className="mx-auto h-10 w-10 text-navy-300" />
+                      <h3 className="mt-3 font-display text-xl font-semibold text-navy-900">
+                        No Submissions Yet
+                      </h3>
+                      <p className="mx-auto mt-1 max-w-md text-sm text-navy-600">
+                        Submit a test enquiry on <strong>/hire-talent</strong>,{' '}
+                        <strong>/careers</strong>, or <strong>/contact</strong> to see leads appear
+                        here instantly.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {filteredLeads.map((lead) => (
+                        <div
+                          key={lead.id}
+                          className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="rounded-full bg-navy-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300">
+                                  {lead.type}
+                                </span>
+                                <span className="text-xs text-navy-500">
+                                  {new Date(lead.createdAt).toLocaleString()}
+                                </span>
+                              </div>
+                              <h3 className="mt-2 font-display text-lg font-semibold text-navy-900">
+                                {lead.name}
+                              </h3>
+                              <p className="text-sm font-medium text-gold-700">{lead.summary}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <select
+                                value={lead.status}
+                                onChange={(e) =>
+                                  data.updateLeadStatus(
+                                    lead.id,
+                                    e.target.value as 'New' | 'Contacted' | 'Closed'
+                                  )
+                                }
+                                className="rounded-full border border-navy-900/15 bg-slatebg px-3 py-1 text-xs font-semibold text-navy-900"
+                              >
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Closed">Closed</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  data.deleteLead(lead.id);
+                                  showToast('Lead removed');
+                                }}
+                                className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                                aria-label="Delete lead"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 grid gap-2 border-t border-navy-900/10 pt-4 text-xs text-navy-700 sm:grid-cols-2">
+                            {Object.entries(lead.fields)
+                              .filter(([, v]) => Boolean(v && v.trim()))
+                              .map(([k, v]) => (
+                                <div key={k} className="rounded-lg bg-slatebg px-3 py-2">
+                                  <span className="font-semibold text-navy-900">{k}:</span> {v}
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             {/* 1. GENERAL & CONTACT */}
             {tab === 'general' && (
               <div className="space-y-6 rounded-2xl border border-navy-900/10 bg-white p-6 shadow-sm sm:p-8">
@@ -422,6 +590,34 @@ export function AdminPage() {
                       onChange={(e) =>
                         data.updateSiteInfo({ ...data.siteInfo, brochureUrl: e.target.value })
                       }
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Lead Notification Email</label>
+                    <input
+                      value={data.siteInfo.leadNotificationEmail || 'info@saistoneconsultancy.com'}
+                      onChange={(e) =>
+                        data.updateSiteInfo({
+                          ...data.siteInfo,
+                          leadNotificationEmail: e.target.value,
+                        })
+                      }
+                      placeholder="info@saistoneconsultancy.com"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Custom Form Endpoint (optional)</label>
+                    <input
+                      value={data.siteInfo.customFormEndpoint || ''}
+                      onChange={(e) =>
+                        data.updateSiteInfo({
+                          ...data.siteInfo,
+                          customFormEndpoint: e.target.value,
+                        })
+                      }
+                      placeholder="Leave blank for FormSubmit auto-relay"
                       className={inputCls}
                     />
                   </div>

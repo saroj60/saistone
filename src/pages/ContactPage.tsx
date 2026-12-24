@@ -19,11 +19,12 @@ import {
 import { PageHero } from '../components/PageHero';
 import { PageSEO } from '../components/PageSEO';
 import { useSiteData } from '../context/SiteDataContext';
+import { submitLead, type LeadSubmissionResult } from '../utils/leadSubmit';
 
 type InquiryTab = 'employer' | 'candidate' | 'internship';
 
 export function ContactPage() {
-  const { services: SERVICES, siteInfo: SITE_INFO } = useSiteData();
+  const { services: SERVICES, siteInfo: SITE_INFO, addLead } = useSiteData();
   const [searchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as InquiryTab) || 'employer';
   const initialSector = searchParams.get('sector') || '';
@@ -43,7 +44,14 @@ export function ContactPage() {
   const [passportStatus, setPassportStatus] = useState('Valid Passport');
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<LeadSubmissionResult | null>(null);
+
+  const recipientEmail =
+    SITE_INFO.leadNotificationEmail?.trim() ||
+    SITE_INFO.emails[0]?.value ||
+    'info@saistoneconsultancy.com';
 
   useEffect(() => {
     const paramTab = searchParams.get('tab') as InquiryTab | null;
@@ -56,16 +64,66 @@ export function ContactPage() {
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
+    if (file && file.size > 5 * 1024 * 1024) {
+      window.alert('CV file must be 5 MB or smaller.');
+      return;
+    }
     setCvFile(file);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (honeypot) return;
+    setSubmitting(true);
+
+    const fields: Record<string, string> = {
+      'Inquiry Type': tab.toUpperCase(),
+      Name: fullName,
+      Email: email,
+      'Phone / WhatsApp': phone,
+      'Organization / Location': companyOrCollege || 'N/A',
+      Sector: tab !== 'internship' ? sector : 'Hospitality (BHM/DHM)',
+      'Workers Needed': tab === 'employer' ? workerCount : '',
+      'Contract Duration': tab === 'employer' ? contractDuration : '',
+      Qualification: tab !== 'employer' ? qualification : '',
+      Experience: tab === 'candidate' ? experienceYears : '',
+      'Passport Status': tab !== 'employer' ? passportStatus : '',
+      'CV File': cvFile ? cvFile.name : '',
+      Message: message,
+    };
+
+    addLead({
+      type: tab,
+      name: companyOrCollege ? `${fullName} (${companyOrCollege})` : fullName,
+      email,
+      phone,
+      summary:
+        tab === 'employer'
+          ? `${workerCount} workers — ${sector}`
+          : tab === 'internship'
+            ? `BHM/DHM Internship — ${qualification || 'Applicant'}`
+            : `${sector} — ${qualification || experienceYears || 'Candidate'}`,
+      fields,
+      cvFileName: cvFile?.name,
+    });
+
+    const submission = await submitLead({
+      type: tab,
+      subject: `[${tab.toUpperCase()}] ${fullName} — ${
+        tab === 'employer' ? `${workerCount} workers (${sector})` : sector
+      }`,
+      recipientEmail,
+      customEndpoint: SITE_INFO.customFormEndpoint,
+      fields,
+      file: cvFile,
+    });
+
+    setResult(submission);
+    setSubmitting(false);
   };
 
   const resetForm = () => {
-    setSubmitted(false);
+    setResult(null);
     setFullName('');
     setEmail('');
     setPhone('');
@@ -74,27 +132,6 @@ export function ContactPage() {
     setExperienceYears('');
     setCvFile(null);
     setMessage('');
-  };
-
-  const buildMailBody = () => {
-    const lines = [
-      `Inquiry Type: ${tab.toUpperCase()}`,
-      `Name: ${fullName}`,
-      `Email: ${email}`,
-      `Phone / WhatsApp: ${phone}`,
-      companyOrCollege ? `Organization / Location: ${companyOrCollege}` : '',
-      tab !== 'internship' ? `Sector: ${sector}` : '',
-      tab === 'employer' ? `Workers Needed: ${workerCount}` : '',
-      tab === 'employer' ? `Contract Duration: ${contractDuration}` : '',
-      tab === 'candidate' && qualification ? `Qualification: ${qualification}` : '',
-      tab === 'candidate' && experienceYears ? `Experience: ${experienceYears}` : '',
-      tab !== 'employer' ? `Passport Status: ${passportStatus}` : '',
-      cvFile ? `Selected CV File (please attach manually in email): ${cvFile.name}` : '',
-      '',
-      'Message:',
-      message,
-    ];
-    return lines.filter(Boolean).join('\n');
   };
 
   const tabs: { id: InquiryTab; label: string; icon: typeof Briefcase }[] = [
@@ -254,7 +291,7 @@ export function ContactPage() {
                         type="button"
                         onClick={() => {
                           setTab(item.id);
-                          setSubmitted(false);
+                          setResult(null);
                         }}
                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                           active
@@ -271,42 +308,28 @@ export function ContactPage() {
                   })}
                 </div>
 
-                {submitted ? (
+                {result ? (
                   <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-8 text-center">
                     <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
                     <h3 className="mt-4 text-2xl font-semibold text-navy-900">
-                      {tab === 'employer'
-                        ? 'Staffing Request Prepared'
-                        : tab === 'internship'
-                          ? 'Internship Application Prepared'
-                          : 'Candidate Registration Prepared'}
+                      {result.delivered ? 'Submission Sent!' : 'Submission Saved'}
                     </h3>
                     <p className="mx-auto mt-2 max-w-md text-sm text-navy-700">
-                      Thank you, <strong>{fullName}</strong>. Click below to open your email app
-                      with the structured details pre-filled
-                      {cvFile ? ` (remember to attach ${cvFile.name})` : ''}, or message us
-                      directly on WhatsApp.
+                      Thank you, <strong>{fullName}</strong>. {result.providerMessage}
                     </p>
                     <div className="mt-6 flex flex-wrap justify-center gap-3">
                       <a
-                        href={`mailto:info@saistoneconsultancy.com?subject=${encodeURIComponent(
-                          `[${tab.toUpperCase()}] ${fullName} — ${
-                            tab === 'employer' ? `${workerCount} workers (${sector})` : sector
-                          }`
-                        )}&body=${encodeURIComponent(buildMailBody())}`}
-                        className="btn-navy !py-2.5 text-sm"
-                      >
-                        <Mail className="h-4 w-4" />
-                        Send via Email App
-                      </a>
-                      <a
-                        href={SITE_INFO.whatsappUrl}
+                        href={result.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1fa855] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#199349]"
                       >
                         <MessageCircle className="h-4 w-4" />
-                        WhatsApp Desk
+                        Confirm on WhatsApp
+                      </a>
+                      <a href={result.fallbackMailto} className="btn-navy !py-2.5 text-sm">
+                        <Mail className="h-4 w-4" />
+                        Open in Email App
                       </a>
                       <button
                         type="button"
@@ -319,6 +342,16 @@ export function ContactPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                    <input
+                      type="text"
+                      name="website_hp"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      className="hidden"
+                      aria-hidden="true"
+                    />
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div>
                         <label
@@ -603,13 +636,19 @@ export function ContactPage() {
                       />
                     </div>
 
-                    <button type="submit" className="btn-gold w-full justify-center py-3.5">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="btn-gold w-full justify-center py-3.5 disabled:opacity-60"
+                    >
                       <Send className="h-4 w-4" />
-                      {tab === 'employer'
-                        ? 'Submit Manpower Request'
-                        : tab === 'internship'
-                          ? 'Submit Internship Application'
-                          : 'Register as Candidate'}
+                      {submitting
+                        ? 'Sending...'
+                        : tab === 'employer'
+                          ? 'Submit Manpower Request'
+                          : tab === 'internship'
+                            ? 'Submit Internship Application'
+                            : 'Register as Candidate'}
                     </button>
                   </form>
                 )}

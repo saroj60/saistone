@@ -39,6 +39,24 @@ export interface SiteInfoData {
   emails: { label: string; value: string; href: string }[];
   chairmanLinkedIn: string;
   officeHours: string;
+  leadNotificationEmail?: string;
+  customFormEndpoint?: string;
+}
+
+export type LeadType = 'employer' | 'candidate' | 'internship' | 'contact';
+export type LeadStatus = 'New' | 'Contacted' | 'Closed';
+
+export interface LeadRecord {
+  id: string;
+  createdAt: string;
+  type: LeadType;
+  status: LeadStatus;
+  name: string;
+  email: string;
+  phone: string;
+  summary: string;
+  fields: Record<string, string>;
+  cvFileName?: string;
 }
 
 export interface ZiaPartnerData {
@@ -92,6 +110,7 @@ interface AdminCredentials {
 const DATA_STORAGE_KEY = 'saistone_cms_data_v1';
 const AUTH_STORAGE_KEY = 'saistone_admin_session_v1';
 const CREDS_STORAGE_KEY = 'saistone_admin_creds_v1';
+const LEADS_STORAGE_KEY = 'saistone_leads_inbox_v1';
 
 const DEFAULT_CREDENTIALS: AdminCredentials = {
   username: 'admin',
@@ -178,9 +197,25 @@ function loadStoredCredentials(): AdminCredentials {
   }
 }
 
+function loadStoredLeads(): LeadRecord[] {
+  try {
+    const raw = localStorage.getItem(LEADS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 interface SiteDataContextValue extends SiteContentState {
   isAuthenticated: boolean;
   adminUsername: string;
+  leads: LeadRecord[];
+  addLead: (lead: Omit<LeadRecord, 'id' | 'createdAt' | 'status'>) => void;
+  updateLeadStatus: (id: string, status: LeadStatus) => void;
+  deleteLead: (id: string) => void;
+  clearLeads: () => void;
   login: (username: string, password: string) => boolean;
   logout: () => void;
   updateCredentials: (username: string, password: string) => void;
@@ -206,6 +241,7 @@ const SiteDataContext = createContext<SiteDataContextValue | null>(null);
 export function SiteDataProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<SiteContentState>(() => loadStoredContent());
   const [credentials, setCredentials] = useState<AdminCredentials>(() => loadStoredCredentials());
+  const [leads, setLeads] = useState<LeadRecord[]>(() => loadStoredLeads());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
@@ -222,11 +258,36 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     }
   }, [content]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+    } catch {
+      // Ignore quota errors cleanly
+    }
+  }, [leads]);
+
   const value = useMemo<SiteDataContextValue>(
     () => ({
       ...content,
       isAuthenticated,
       adminUsername: credentials.username,
+      leads,
+      addLead: (lead) => {
+        const record: LeadRecord = {
+          ...lead,
+          id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          createdAt: new Date().toISOString(),
+          status: 'New',
+        };
+        setLeads((prev) => [record, ...prev]);
+      },
+      updateLeadStatus: (id, status) => {
+        setLeads((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
+      },
+      deleteLead: (id) => {
+        setLeads((prev) => prev.filter((item) => item.id !== id));
+      },
+      clearLeads: () => setLeads([]),
       login: (username: string, password: string) => {
         const ok =
           username.trim() === credentials.username && password === credentials.password;
@@ -338,7 +399,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [content, credentials, isAuthenticated]
+    [content, credentials, isAuthenticated, leads]
   );
 
   return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;

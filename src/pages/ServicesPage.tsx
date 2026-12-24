@@ -1,10 +1,29 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  Check,
+  Globe2,
+  Headphones,
+  Layers,
+  Search,
+  Users,
+} from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { PageSEO } from '../components/PageSEO';
 import { SectorIcon } from '../components/SectorIcon';
 import { useSiteData } from '../context/SiteDataContext';
+import { HR_SERVICES } from '../data/siteData';
+
+const HR_ICON_MAP = {
+  Users,
+  Search,
+  Globe2,
+  Briefcase,
+  Layers,
+  Headphones,
+};
 
 export function ServicesPage() {
   const {
@@ -33,11 +52,51 @@ export function ServicesPage() {
       />
       <PageHero
         eyebrow="Our Services"
-        title="Specialized Workforce Solutions"
-        subtitle="Providing vetted, skilled, semi-skilled, and professional manpower tailored to specific industry demands across the UAE and MENA region."
+        title="HR Consultancy & Recruitment Services"
+        subtitle="Manpower recruitment, executive search, overseas sourcing, strategic HR advisory, and flexible workforce solutions for organizations across Abu Dhabi, the UAE, and the MENA region."
         backgroundImage="/images/sector-construction.jpg"
         backgroundAlt="Civil engineers reviewing plans at a UAE construction tower project"
       />
+
+      {/* Core 6 HR Services Grid */}
+      <section className="border-b border-navy-900/10 bg-slatebg py-16 lg:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <span className="eyebrow">Core Capabilities</span>
+            <h2 className="mt-3 text-3xl font-semibold text-navy-900 sm:text-4xl">
+              End-to-End Recruitment &amp; HR Solutions
+            </h2>
+            <p className="mt-3 text-sm text-navy-700/80 sm:text-base">
+              Six focused service pillars built around integrity, speed, and long-term partnership.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {HR_SERVICES.map((svc) => {
+              const Icon = HR_ICON_MAP[svc.icon];
+              return (
+                <div key={svc.id} className="group card-elevated flex flex-col p-7 hover:-translate-y-1 hover:border-gold-400/60">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-gold-300 transition group-hover:bg-gold-500 group-hover:text-navy-950">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-5 text-xl font-semibold text-navy-900">{svc.title}</h3>
+                  <p className="mt-2.5 flex-1 text-sm leading-relaxed text-navy-700/80">
+                    {svc.description}
+                  </p>
+                  <ul className="mt-5 space-y-1.5 border-t border-navy-900/10 pt-4 text-xs font-medium text-navy-800">
+                    {svc.points.map((pt) => (
+                      <li key={pt} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-gold-600" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Quick-jump pill bar */}
       <div className="sticky top-20 z-30 border-b border-navy-900/10 bg-white/95 backdrop-blur-md">

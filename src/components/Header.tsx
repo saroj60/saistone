@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -6,21 +6,37 @@ import { BrandLogo } from './BrandLogo';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
+  { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Services' },
-  { to: '/internship', label: 'Internship' },
-  { to: '/clients', label: 'Clients' },
-  { to: '/leadership', label: 'Leadership' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/industries', label: 'Industries' },
+  { to: '/careers', label: 'Careers' },
+  { to: '/contact', label: 'Contact Us' },
 ];
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const lastScrollY = useRef(0);
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 16);
+
+      if (currentY <= 120) {
+        setHidden(false);
+      } else if (currentY > lastScrollY.current + 6) {
+        setHidden(true);
+      } else if (currentY < lastScrollY.current - 6) {
+        setHidden(false);
+      }
+
+      lastScrollY.current = currentY;
+    };
+
+    lastScrollY.current = window.scrollY;
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -28,13 +44,20 @@ export function Header() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setHidden(false);
+    lastScrollY.current = 0;
   }, [location.pathname]);
 
   const isAdmin = location.pathname === '/admin';
   const useLightHeader = !scrolled && !mobileOpen && !isAdmin;
+  const shouldHide = hidden && !mobileOpen;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 transition-all duration-300">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-out ${
+        shouldHide ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+      }`}
+    >
       <div
         className={`transition-all duration-300 ${
           scrolled && !mobileOpen
@@ -47,8 +70,8 @@ export function Header() {
             useLightHeader
               ? 'border-b border-white/10 bg-navy-950/30 px-5 backdrop-blur-md sm:px-8 lg:px-10'
               : scrolled && !mobileOpen
-                ? 'h-16 rounded-2xl border border-navy-900/10 bg-white/90 px-4 shadow-[0_14px_40px_-14px_rgba(9,26,42,0.28)] backdrop-blur-xl sm:px-6'
-                : 'border-b border-navy-900/10 bg-white/95 px-5 shadow-[0_6px_28px_-14px_rgba(9,26,42,0.25)] backdrop-blur-md sm:px-8'
+                ? 'h-16 rounded-2xl border border-navy-900/10 bg-white px-4 shadow-[0_14px_40px_-14px_rgba(9,26,42,0.28)] sm:px-6'
+                : 'border-b border-navy-900/10 bg-white px-5 shadow-[0_6px_28px_-14px_rgba(9,26,42,0.25)] sm:px-8'
           }`}
         >
           <Link to="/" aria-label="SAI STONE HR Consultancy Home" className="shrink-0">
@@ -87,7 +110,7 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <Link to="/contact" className="btn-gold hidden !px-5 !py-2.5 text-xs sm:text-sm lg:inline-flex">
-            Consult With Us
+            Get a Consultation
             <ArrowRight className="h-4 w-4" />
           </Link>
 
@@ -95,7 +118,7 @@ export function Header() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors lg:hidden ${
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition-colors lg:hidden ${
               useLightHeader
                 ? 'border-white/25 text-white hover:bg-white/10'
                 : 'border-navy-900/15 text-navy-900 hover:bg-navy-50'
@@ -134,7 +157,7 @@ export function Header() {
                 </NavLink>
               ))}
               <Link to="/contact" className="btn-gold mt-3 w-full justify-center">
-                Consult With Us
+                Get a Consultation
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </nav>

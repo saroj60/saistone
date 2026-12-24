@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  Briefcase,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -11,9 +12,11 @@ import {
   Globe2,
   Linkedin,
   Mail,
+  MessageCircle,
   Phone,
   ShieldCheck,
   Sparkles,
+  UserCheck,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { SectorIcon } from '../components/SectorIcon';
@@ -159,9 +162,9 @@ export function HomePage() {
   return (
     <div className="bg-white">
       <PageSEO
-        title="HR Consultancy & Manpower Recruitment in Abu Dhabi, UAE"
-        description="SAI STONE HR Consultancy is an authorized recruiting agency in Abu Dhabi delivering skilled manpower across construction, healthcare, hospitality, security, retail, and BHM/DHM internships."
-        keywords="HR Consultancy Abu Dhabi, Manpower Recruitment UAE, Recruitment Agency Abu Dhabi, Construction Manpower UAE, Hospitality Recruitment Gulf, BHM DHM Internship"
+        title="HR Consultancy in Abu Dhabi & Manpower Recruitment UAE"
+        description="SAI Stone Consultancy is a trusted recruitment agency in Abu Dhabi providing manpower recruitment, executive search, overseas recruitment, and staffing solutions across the UAE and MENA region."
+        keywords="HR Consultancy in Abu Dhabi, Recruitment Agency in Abu Dhabi, Manpower Recruitment UAE, Staffing Solutions UAE, Overseas Recruitment Agency"
         image="/images/hero-abu-dhabi.jpg"
       />
       {/* HERO */}
@@ -194,23 +197,22 @@ export function HomePage() {
               {HERO_SLIDES[activeSlide].badge}
             </div>
 
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(9,26,42,0.85)] sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
-              Strategic HR &amp; Recruitment Solutions Across the{' '}
-              <span className="italic text-gold-300">MENA Region</span>
+            <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(9,26,42,0.85)] sm:text-5xl lg:text-6xl xl:text-[4.1rem]">
+              Connecting the Right Talent with the{' '}
+              <span className="italic text-gold-300">Right Opportunities.</span>
             </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(9,26,42,0.8)] sm:text-lg">
-              {SITE_INFO.tagline} We provide elite workforce solutions, strategic HR consulting,
-              and international hospitality internship placements connecting South Asia to the Gulf.
+              Your Trusted Partner for Recruitment, Manpower and HR Consultancy Solutions.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link to="/contact" className="btn-gold">
-                Request Consultation
+              <Link to="/hire-talent" className="btn-gold">
+                Hire Talent
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/services" className="btn-outline-light">
-                Explore Services
+              <Link to="/careers" className="btn-outline-light">
+                Submit Your CV
               </Link>
             </div>
           </div>
@@ -245,7 +247,7 @@ export function HomePage() {
                 </p>
               </Link>
               <Link
-                to="/services"
+                to="/industries"
                 className="group rounded-xl p-3 transition hover:bg-white/10"
                 title="Explore all industry verticals"
               >
@@ -272,34 +274,38 @@ export function HomePage() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-3 self-start rounded-full border border-white/15 bg-navy-950/55 px-3 py-2 backdrop-blur-md lg:self-end">
+            <div className="flex items-center gap-1 self-start rounded-full border border-white/15 bg-navy-950/60 px-2 py-1.5 backdrop-blur-md lg:self-end">
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous hero slide"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center">
                 {HERO_SLIDES.map((slide, idx) => (
                   <button
                     key={slide.label}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
                     aria-label={`Show slide ${idx + 1}: ${slide.label}`}
-                    className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
-                      idx === activeSlide
-                        ? 'w-9 bg-white/25'
-                        : 'w-2 bg-white/35 hover:bg-white/65'
-                    }`}
+                    className="inline-flex h-10 items-center justify-center px-1"
                   >
-                    {idx === activeSlide && (
-                      <span
-                        key={activeSlide}
-                        className="animate-hero-progress absolute inset-0 rounded-full bg-gold-400"
-                      />
-                    )}
+                    <span
+                      className={`relative block h-2 overflow-hidden rounded-full transition-all duration-300 ${
+                        idx === activeSlide
+                          ? 'w-8 bg-white/25'
+                          : 'w-2 bg-white/35 hover:bg-white/65'
+                      }`}
+                    >
+                      {idx === activeSlide && (
+                        <span
+                          key={activeSlide}
+                          className="animate-hero-progress absolute inset-0 rounded-full bg-gold-400"
+                        />
+                      )}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -307,10 +313,79 @@ export function HomePage() {
                 type="button"
                 onClick={goNext}
                 aria-label="Next hero slide"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* LEAD-GEN DUAL PATHWAY */}
+      <section className="relative z-20 -mt-6 bg-white pb-12 pt-10 lg:py-14">
+        <div className="container-x">
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Employer Lead Card */}
+            <div className="card-elevated flex flex-col justify-between border-gold-400/50 bg-navy-950 p-7 text-white sm:p-8">
+              <div>
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-500/20 text-gold-300">
+                  <Briefcase className="h-6 w-6" />
+                </div>
+                <span className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-300">
+                  For Employers &amp; Companies
+                </span>
+                <h2 className="mt-1.5 text-2xl font-semibold sm:text-3xl">
+                  Request Skilled Manpower
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-white/75">
+                  Submit job categories, headcount, and mobilization timelines to receive
+                  pre-screened candidates across the UAE &amp; MENA region.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/hire-talent" className="btn-gold !px-5 !py-2.5 text-xs sm:text-sm">
+                  Hire Talent Form
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href={SITE_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1fa855] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#199349] sm:text-sm"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp Desk
+                </a>
+              </div>
+            </div>
+
+            {/* Candidate Lead Card */}
+            <div className="card-elevated flex flex-col justify-between p-7 sm:p-8">
+              <div>
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-gold-300">
+                  <UserCheck className="h-6 w-6" />
+                </div>
+                <span className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-600">
+                  For Job Seekers &amp; Students
+                </span>
+                <h2 className="mt-1.5 text-2xl font-semibold text-navy-900 sm:text-3xl">
+                  Register &amp; Upload Your CV
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-navy-700/80">
+                  Upload your CV in PDF or DOCX format for UAE &amp; MENA opportunities — or
+                  apply for our BHM &amp; DHM hospitality internship program.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/careers" className="btn-navy !px-5 !py-2.5 text-xs sm:text-sm">
+                  Submit Your CV
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/internship" className="btn-outline-navy !px-5 !py-2.5 text-xs sm:text-sm">
+                  BHM/DHM Internships
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -440,6 +515,7 @@ export function HomePage() {
                   <img
                     src={service.image}
                     alt={`${service.shortTitle} workforce in the UAE`}
+                    loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-navy-950/10 to-transparent" />

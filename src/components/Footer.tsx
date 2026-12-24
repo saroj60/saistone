@@ -13,7 +13,7 @@ import { useSiteData } from '../context/SiteDataContext';
 export function Footer() {
   const { siteInfo, services } = useSiteData();
   return (
-    <footer className="bg-navy-950 text-white">
+    <footer className="bg-navy-950 pb-20 text-white md:pb-16 lg:pb-0">
       <div className="container-x py-16 lg:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
@@ -74,6 +74,21 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/industries" className="transition hover:text-gold-300">
+                  Industries
+                </Link>
+              </li>
+              <li>
+                <Link to="/hire-talent" className="transition hover:text-gold-300">
+                  Hire Talent
+                </Link>
+              </li>
+              <li>
+                <Link to="/careers" className="transition hover:text-gold-300">
+                  Careers &amp; Submit CV
+                </Link>
+              </li>
+              <li>
                 <Link to="/clients" className="transition hover:text-gold-300">
                   Our Clients
                 </Link>
@@ -90,7 +105,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/contact" className="transition hover:text-gold-300">
-                  Contact
+                  Contact Us
                 </Link>
               </li>
             </ul>
@@ -99,13 +114,43 @@ export function Footer() {
           {/* Core Services */}
           <div className="lg:col-span-3">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
-              Core Sectors
+              Specialized Services
             </h3>
-            <ul className="mt-5 space-y-3 text-sm text-white/75">
-              {services.slice(0, 6).map((service) => (
+            <ul className="mt-5 space-y-2.5 text-sm text-white/75">
+              <li>
+                <Link to="/hr-consultancy-abu-dhabi" className="transition hover:text-gold-300">
+                  HR Consultancy in Abu Dhabi
+                </Link>
+              </li>
+              <li>
+                <Link to="/recruitment-agency-abu-dhabi" className="transition hover:text-gold-300">
+                  Recruitment Agency Abu Dhabi
+                </Link>
+              </li>
+              <li>
+                <Link to="/manpower-recruitment-uae" className="transition hover:text-gold-300">
+                  Manpower Recruitment UAE
+                </Link>
+              </li>
+              <li>
+                <Link to="/overseas-recruitment-agency" className="transition hover:text-gold-300">
+                  Overseas Recruitment Agency
+                </Link>
+              </li>
+              <li>
+                <Link to="/hospitality-recruitment-uae" className="transition hover:text-gold-300">
+                  Hospitality Recruitment UAE
+                </Link>
+              </li>
+            </ul>
+            <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
+              Key Industries
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs text-white/65">
+              {services.slice(0, 4).map((service) => (
                 <li key={service.id}>
                   <Link
-                    to={`/services#${service.id}`}
+                    to={`/industries#${service.id}`}
                     className="transition hover:text-gold-300"
                   >
                     {service.shortTitle}

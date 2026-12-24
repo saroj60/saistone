@@ -1,11 +1,22 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
 interface PageSEOProps {
   title: string;
   description: string;
   keywords?: string;
   image?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  serviceSchema?: {
+    name: string;
+    description: string;
+    serviceType: string;
+  };
 }
 
 const SITE_URL = 'https://saistoneconsultancy.com';
@@ -26,6 +37,8 @@ export function PageSEO({
   description,
   keywords,
   image = DEFAULT_IMAGE,
+  breadcrumbs,
+  serviceSchema,
 }: PageSEOProps) {
   const { pathname } = useLocation();
   const fullTitle = `${title} | SAI STONE HR Consultancy`;
@@ -56,7 +69,58 @@ export function PageSEO({
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
     upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
-  }, [fullTitle, description, keywords, canonicalUrl, imageUrl]);
+
+    // Dynamic BreadcrumbList + Service structured data
+    const schemaId = 'dynamic-page-jsonld';
+    const existing = document.getElementById(schemaId);
+    if (existing) existing.remove();
+
+    const graph: Record<string, unknown>[] = [];
+    if (breadcrumbs && breadcrumbs.length > 0) {
+      graph.push({
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: `${SITE_URL}${item.path}`,
+        })),
+      });
+    }
+    if (serviceSchema) {
+      graph.push({
+        '@type': 'Service',
+        name: serviceSchema.name,
+        description: serviceSchema.description,
+        serviceType: serviceSchema.serviceType,
+        url: canonicalUrl,
+        provider: {
+          '@id': `${SITE_URL}/#organization`,
+        },
+        areaServed: [
+          { '@type': 'City', name: 'Abu Dhabi' },
+          { '@type': 'Country', name: 'United Arab Emirates' },
+          { '@type': 'Place', name: 'MENA Region' },
+        ],
+      });
+    }
+
+    if (graph.length > 0) {
+      const script = document.createElement('script');
+      script.id = schemaId;
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': graph,
+      });
+      document.head.appendChild(script);
+    }
+
+    return () => {
+      const node = document.getElementById(schemaId);
+      if (node) node.remove();
+    };
+  }, [fullTitle, description, keywords, canonicalUrl, imageUrl, breadcrumbs, serviceSchema]);
 
   return null;
 }

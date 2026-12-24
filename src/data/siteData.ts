@@ -381,6 +381,84 @@ export const INTERNSHIP_DOCUMENTS = [
   'Passport-size photograph & medical fitness readiness',
 ];
 
+export interface HrServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: 'Users' | 'Search' | 'Globe2' | 'Briefcase' | 'Layers' | 'Headphones';
+  points: string[];
+}
+
+export const HR_SERVICES: HrServiceItem[] = [
+  {
+    id: 'manpower-recruitment',
+    title: 'Manpower Recruitment',
+    description:
+      'Timely, cost-effective supply of skilled, semi-skilled, and general workforce tailored to private and government sector requirements across the UAE and MENA region.',
+    icon: 'Users',
+    points: ['Skilled & semi-skilled trades', 'General workforce crews', 'Bulk mobilization'],
+  },
+  {
+    id: 'executive-search',
+    title: 'Executive Search',
+    description:
+      'Targeted sourcing for specialized and leadership roles including site engineers, foremen, F&B managers, qualified nurses, and technical supervisors.',
+    icon: 'Search',
+    points: ['Engineers & managers', 'Healthcare specialists', 'Role-culture matching'],
+  },
+  {
+    id: 'overseas-recruitment',
+    title: 'Overseas Recruitment',
+    description:
+      'Cross-border talent sourcing from Nepal (via our joint venture ZIA International Services Pvt. Ltd) and India with structured screening and pre-departure coordination.',
+    icon: 'Globe2',
+    points: ['Nepal & India sourcing hubs', 'Trade & credential checks', 'Pre-departure briefing'],
+  },
+  {
+    id: 'hr-consultancy',
+    title: 'HR Consultancy',
+    description:
+      'Strategic HR advisory built on over 16 years of experience — aligning workforce planning with your business priorities, culture, and operational goals.',
+    icon: 'Briefcase',
+    points: ['Strategic workforce advisory', 'Cultural alignment', 'Implementation support'],
+  },
+  {
+    id: 'workforce-solutions',
+    title: 'Workforce Solutions',
+    description:
+      'Flexible deployment options designed to fit your exact timeline — short-term, long-term, project-based, or ad hoc staffing across seven core sectors.',
+    icon: 'Layers',
+    points: ['Short & long-term assignments', 'Project-based crews', 'Ad hoc staffing support'],
+  },
+  {
+    id: 'recruitment-support',
+    title: 'Recruitment Support',
+    description:
+      'End-to-end administrative coordination including documentation readiness, interview scheduling, BHM/DHM hospitality internship placements, and onboarding follow-through.',
+    icon: 'Headphones',
+    points: ['Document & visa coordination', 'BHM/DHM internship pipeline', 'Ongoing client support'],
+  },
+];
+
+export const CORE_VALUES = [
+  {
+    title: 'Integrity',
+    desc: 'Transparent, ethical recruitment practices that respect both client organizations and every candidate we place.',
+  },
+  {
+    title: 'Professionalism',
+    desc: 'Disciplined screening, accurate documentation, and dependable service delivery at every stage of hiring.',
+  },
+  {
+    title: 'Flexibility',
+    desc: 'Tailored staffing models — short-term, long-term, project-based, or ad hoc — adapted to your exact priorities.',
+  },
+  {
+    title: 'Innovation',
+    desc: 'Research-driven sourcing and modern talent pipelines bridging South Asia with the growing MENA market.',
+  },
+];
+
 export const FAQS = [
   {
     q: 'Which regions do you recruit from and deploy to?',
