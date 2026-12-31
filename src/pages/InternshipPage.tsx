@@ -105,9 +105,9 @@ export function InternshipPage() {
             <div className="lg:col-span-6">
               <div className="overflow-hidden rounded-3xl shadow-xl">
                 <img
-                  src="/images/sector-hospitality.jpg"
-                  alt="Luxury 5-star hotel hospitality team in Abu Dhabi"
-                  className="h-[380px] w-full object-cover sm:h-[440px]"
+                  src="/images/internship-nepali.jpg"
+                  alt="Nepali hospitality management student in a five-star Abu Dhabi hotel lobby"
+                  className="h-[380px] w-full object-cover object-top sm:h-[440px]"
                 />
               </div>
             </div>

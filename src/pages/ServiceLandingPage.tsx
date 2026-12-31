@@ -23,6 +23,86 @@ export interface LandingPageConfig {
 }
 
 export const LANDING_PAGES: Record<string, LandingPageConfig> = {
+  'recruitment-agency-dubai': {
+    path: '/recruitment-agency-dubai',
+    seoTitle: 'Recruitment Agency Serving Dubai Employers | UAE Staffing',
+    seoDescription:
+      'Partner with SAI Stone Consultancy — an authorized UAE recruitment agency headquartered in Abu Dhabi supplying vetted manpower and specialist staff to companies across Dubai.',
+    serviceType: 'Recruitment Agency Dubai',
+    eyebrow: 'Serving Dubai & UAE Employers',
+    heroTitle: 'Recruitment Agency for Dubai Companies',
+    heroSubtitle:
+      'Helping Dubai contractors, hotels, healthcare operators, security firms, and retail groups hire dependable, pre-screened talent from Nepal, India, and across the UAE.',
+    heroImage: '/images/hero-clients.jpg',
+    heroAlt: 'Business executives partnering inside a modern UAE glass corporate atrium',
+    introHeading: 'Dependable Hiring Partner for Growing Dubai Businesses',
+    introParagraphs: [
+      'Operating from our Abu Dhabi headquarters, SAI Stone HR Consultancy actively supports employer companies in Dubai—including security and contracting organizations such as Supernova General Security Services—with timely, cost-effective staffing.',
+      'We connect Dubai recruiters and HR teams with vetted skilled, semi-skilled, and general workforce across Construction, Hospitality & Catering, Healthcare, Hospital Maintenance, Security Properties Management, Supermarket Staffing, and Agriculture.',
+    ],
+    capabilities: [
+      {
+        title: 'Direct Dubai Support',
+        desc: 'Dedicated consultation via phone, email, or WhatsApp to match candidate shortlists with Dubai project timelines.',
+      },
+      {
+        title: 'Cross-Border Pipelines',
+        desc: 'Coordinated overseas sourcing from Nepal (ZIA International Services Pvt. Ltd) and India with document readiness checks.',
+      },
+      {
+        title: 'Flexible Staffing Terms',
+        desc: 'Support for permanent hires, long-term assignments, project crews, and urgent replacement needs.',
+      },
+    ],
+    idealFor: [
+      'Dubai construction, fit-out & MEP contracting companies',
+      'Dubai hotels, cafés, restaurants & catering operators',
+      'Security & property management firms operating across Dubai',
+      'Supermarkets, clinics & facility maintenance teams',
+    ],
+    ctaHeading: 'Hiring for a Project or Team in Dubai?',
+    ctaText: 'Share your job positions and headcount to receive a tailored recruitment proposal.',
+  },
+  'manpower-supply-dubai': {
+    path: '/manpower-supply-dubai',
+    seoTitle: 'Manpower Recruitment & Supply for Dubai | SAI Stone',
+    seoDescription:
+      'Reliable manpower recruitment for Dubai companies supplying skilled trades, engineers, electricians, nurses, hospitality staff, security guards, and general helpers.',
+    serviceType: 'Manpower Supply Dubai',
+    eyebrow: 'Dubai Employer Solutions',
+    heroTitle: 'Manpower Supply & Recruitment for Dubai',
+    heroSubtitle:
+      'Fast, transparent manpower sourcing for Dubai employers needing trade-tested workers, hospitality teams, healthcare staff, and vetted security personnel.',
+    heroImage: '/images/sector-construction.jpg',
+    heroAlt: 'Civil engineers reviewing construction project plans in the UAE',
+    introHeading: 'End-to-End Workforce Mobilization Across Dubai & UAE',
+    introParagraphs: [
+      'Whether you are launching a new commercial build in Dubai, staffing a five-star hotel opening, or scaling a security or retail team, our 4-step recruitment workflow keeps screening, documentation, and mobilization transparent.',
+      'We focus strictly on the seven sectors we know deeply—giving Dubai HR directors and project managers dependable people without agency guesswork.',
+    ],
+    capabilities: [
+      {
+        title: 'Skilled & General Trades',
+        desc: 'Engineers, foremen, electricians, plumbers, masons, carpenters, heavy drivers, and general helpers.',
+      },
+      {
+        title: 'Security & Hospitality Ready',
+        desc: 'Vetted security guards, ex-military personnel, F&B managers, chefs, baristas, and housekeeping teams.',
+      },
+      {
+        title: 'Transparent Documentation',
+        desc: 'Clear employer demand letter and candidate passport checklists to prevent mobilization delays.',
+      },
+    ],
+    idealFor: [
+      'Dubai HR managers seeking an authorized UAE recruitment partner',
+      'Contractors needing multi-trade crews on strict deadlines',
+      'Hospitality brands hiring chefs, baristas & BHM/DHM interns',
+      'Commercial properties needing vetted security staff',
+    ],
+    ctaHeading: 'Request Manpower for Your Dubai Operations',
+    ctaText: 'Connect directly with our recruitment desk for immediate shortlisting support.',
+  },
   'hr-consultancy-abu-dhabi': {
     path: '/hr-consultancy-abu-dhabi',
     seoTitle: 'HR Consultancy in Abu Dhabi, UAE',

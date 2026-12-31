@@ -27,3 +27,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Generated deployment zips & staging folders
+*.zip
+_hostinger_stage

@@ -59,9 +59,9 @@ export function AboutPage() {
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-3xl border border-navy-900/10 bg-slatebg p-4 shadow-sm">
                 <img
-                  src="/images/hero-abu-dhabi.jpg"
-                  alt="Abu Dhabi business district skyline"
-                  className="h-64 w-full rounded-2xl object-cover"
+                  src="/images/hero-clients.jpg"
+                  alt="HR consultants and corporate executives collaborating inside a sunlit Abu Dhabi office"
+                  className="h-64 w-full rounded-2xl object-cover object-center"
                 />
                 <div className="grid grid-cols-2 gap-4 p-4">
                   <div className="rounded-xl bg-white p-4 text-center shadow-sm">

@@ -271,6 +271,7 @@ export const LEADERSHIP: LeaderMember[] = [
     role: 'Managing Director',
     region: 'India',
     initials: 'RY',
+    photo: '/images/leadership/ranjit-yadav.jpg',
     bio: 'Directs recruitment pipelines, candidate screening, and strategic regional coordination across India for Gulf and MENA client requirements.',
   },
   {

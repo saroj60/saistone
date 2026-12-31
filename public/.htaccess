@@ -1,0 +1,11 @@
+Options -MultiViews
+RewriteEngine On
+
+# Let Hostinger PHP API routes pass straight through
+RewriteCond %{REQUEST_URI} ^/api/ [NC]
+RewriteRule ^ - [L]
+
+# React SPA fallback
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

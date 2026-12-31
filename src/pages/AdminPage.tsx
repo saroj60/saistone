@@ -4,29 +4,41 @@ import {
   Briefcase,
   Building2,
   CheckCircle2,
+  ClipboardList,
+  CreditCard,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   HelpCircle,
   Inbox,
   KeyRound,
+  LayoutDashboard,
   LayoutList,
   Lock,
   LogOut,
+  Menu,
   Plus,
+  Receipt,
   RotateCcw,
   Save,
   Settings,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   Upload,
   Users,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { PageSEO } from '../components/PageSEO';
 import { useSiteData } from '../context/SiteDataContext';
+import { useErp } from '../context/ErpContext';
+import { ErpWorkspace, type ErpTab } from '../components/admin/ErpWorkspace';
 import type { ClientCompany, LeaderMember, ServiceSector } from '../data/siteData';
 
 type AdminTab =
+  | 'erp'
   | 'leads'
   | 'general'
   | 'services'
@@ -64,10 +76,13 @@ const labelCls =
 
 export function AdminPage() {
   const data = useSiteData();
+  const erp = useErp();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
-  const [tab, setTab] = useState<AdminTab>('leads');
+  const [tab, setTab] = useState<AdminTab>('erp');
+  const [erpTab, setErpTab] = useState<ErpTab>('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [leadFilter, setLeadFilter] = useState<'all' | 'employer' | 'candidate' | 'internship' | 'contact'>('all');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -85,7 +100,7 @@ export function AdminPage() {
     e.preventDefault();
     const ok = data.login(username, password);
     if (!ok) {
-      setAuthError('Invalid username or password. Default is admin / saistone2026.');
+      setAuthError('Invalid email or password. Please try again.');
       return;
     }
     setAuthError('');
@@ -125,16 +140,16 @@ export function AdminPage() {
 
             <div>
               <label htmlFor="admin-user" className={labelCls}>
-                Username
+                Login ID / Email
               </label>
               <input
                 id="admin-user"
-                type="text"
+                type="email"
                 required
                 autoFocus
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder="Enter your email"
                 className={inputCls}
               />
             </div>
@@ -159,13 +174,6 @@ export function AdminPage() {
               Sign In to Dashboard
             </button>
 
-            <div className="rounded-xl bg-slatebg px-4 py-3 text-center text-[11px] text-navy-600">
-              Demo credentials: <strong className="text-navy-900">admin</strong> /{' '}
-              <strong className="text-navy-900">saistone2026</strong>
-              <br />
-              Changes save automatically in your browser (localStorage).
-            </div>
-
             <div className="pt-2 text-center">
               <Link
                 to="/"
@@ -179,6 +187,18 @@ export function AdminPage() {
       </div>
     );
   }
+
+  const erpNavItems: { id: ErpTab; label: string; icon: typeof Settings; count?: number }[] = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'accounting', label: 'Accounting', icon: FileSpreadsheet },
+    { id: 'revenue', label: 'Revenue & Profit', icon: TrendingUp, count: erp.transactions.length },
+    { id: 'accounts', label: 'Accounts', icon: Wallet, count: erp.accounts.length },
+    { id: 'clients', label: 'Clients (CRM)', icon: Building2, count: data.clients.length },
+    { id: 'ledger', label: 'Client Ledger', icon: CreditCard, count: erp.clientPayments.length },
+    { id: 'orders', label: 'Job Orders', icon: ClipboardList, count: erp.jobOrders.length },
+    { id: 'invoices', label: 'Invoices (AED)', icon: Receipt, count: erp.invoices.length },
+    { id: 'staff', label: 'Staff & Attendance', icon: Users, count: erp.staff.length },
+  ];
 
   const navItems: { id: AdminTab; label: string; icon: typeof Settings; count?: number }[] = [
     { id: 'leads', label: 'Leads & CVs Inbox', icon: Inbox, count: data.leads.length },
@@ -237,90 +257,205 @@ export function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slatebg pb-16 pt-24">
+    <div className="flex min-h-screen bg-slatebg">
       <PageSEO
         title="Admin Dashboard"
-        description="Manage SAI STONE HR Consultancy website content."
+        description="Manage SAI STONE HR Consultancy ERP and website content."
       />
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-navy-950 px-5 py-2.5 text-sm font-semibold text-white shadow-xl">
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-navy-950 px-5 py-2.5 text-sm font-semibold text-white shadow-2xl">
           <CheckCircle2 className="h-4 w-4 text-gold-400" />
           {toast}
         </div>
       )}
 
-      <div className="container-x">
-        {/* Top Bar */}
-        <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-600">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Signed in as {data.adminUsername}
-            </span>
-            <h1 className="mt-1 font-display text-2xl font-semibold text-navy-900 sm:text-3xl">
-              Website Content Manager
-            </h1>
-            <p className="mt-0.5 text-xs text-navy-600">
-              All edits save immediately and appear live across every page.
-            </p>
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-navy-950/60 backdrop-blur-xs lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Executive Dark Navy Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-navy-950 text-white shadow-2xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-20 items-center justify-between border-b border-white/10 px-5">
+          <BrandLogo variant="light" compact />
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label="Close sidebar"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-400/85">
+            ERP System
+          </p>
+          <div className="space-y-0.5">
+            {erpNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === 'erp' && erpTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTab('erp');
+                    setErpTab(item.id);
+                    setSidebarOpen(false);
+                  }}
+                  className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                    active
+                      ? 'bg-white/10 text-white shadow-xs'
+                      : 'text-white/70 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-gold-400" />
+                  )}
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-gold-300' : 'text-white/55'}`} />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {typeof item.count === 'number' && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        active ? 'bg-gold-500/25 text-gold-200' : 'bg-white/10 text-white/65'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link to="/" className="btn-outline-navy !px-4 !py-2 text-xs">
+
+          <div className="my-4 h-px bg-white/10" />
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-400/85">
+            Website CMS
+          </p>
+          <div className="space-y-0.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTab(item.id);
+                    setSidebarOpen(false);
+                  }}
+                  className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                    active
+                      ? 'bg-white/10 text-white shadow-xs'
+                      : 'text-white/70 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-gold-400" />
+                  )}
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-gold-300' : 'text-white/55'}`} />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {typeof item.count === 'number' && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        active ? 'bg-gold-500/25 text-gold-200' : 'bg-white/10 text-white/65'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="border-t border-white/10 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-500/20 text-xs font-bold uppercase text-gold-300">
+              {data.adminUsername.slice(0, 2)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-white">{data.adminUsername}</p>
+              <p className="text-[10px] text-white/55">Administrator</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => data.logout()}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="rounded-lg p-2 text-white/65 transition hover:bg-red-500/20 hover:text-red-200"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Clean Executive Top Bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-navy-900/10 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-900/15 text-navy-900 hover:bg-slatebg lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <h1 className="font-display text-lg font-semibold leading-tight text-navy-900 sm:text-xl">
+                {tab === 'erp'
+                  ? erpNavItems.find((i) => i.id === erpTab)?.label || 'ERP System'
+                  : navItems.find((i) => i.id === tab)?.label || 'Website CMS'}
+              </h1>
+              <p className="hidden text-[11px] text-navy-500 sm:block">
+                SAI STONE HR Consultancy — Executive ERP &amp; CMS Suite
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link to="/" className="btn-outline-navy !px-3.5 !py-2 text-xs">
               View Live Site
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
               onClick={() => data.logout()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-600"
+              className="hidden items-center gap-1.5 rounded-full bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-600 sm:inline-flex"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
             </button>
           </div>
-        </div>
+        </header>
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Sidebar */}
-          <aside className="lg:col-span-3">
-            <nav className="sticky top-24 space-y-1.5 rounded-2xl border border-navy-900/10 bg-white p-3 shadow-sm">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                      active
-                        ? 'bg-navy-900 text-white shadow-sm'
-                        : 'text-navy-800 hover:bg-slatebg'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Icon className={`h-4 w-4 ${active ? 'text-gold-300' : 'text-gold-600'}`} />
-                      {item.label}
-                    </span>
-                    {typeof item.count === 'number' && (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                          active ? 'bg-white/15 text-gold-200' : 'bg-slatebg text-navy-600'
-                        }`}
-                      >
-                        {item.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </aside>
+        {/* Workspace Container */}
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+            {/* ERP SYSTEM */}
+            {tab === 'erp' && (
+              <ErpWorkspace onToast={showToast} activeTab={erpTab} onTabChange={setErpTab} />
+            )}
 
-          {/* Main Editor Panel */}
-          <main className="lg:col-span-9">
             {/* 0. LEADS & APPLICATIONS INBOX */}
             {tab === 'leads' && (() => {
               const filteredLeads =
@@ -439,7 +574,70 @@ export function AdminPage() {
                               </h3>
                               <p className="text-sm font-medium text-gold-700">{lead.summary}</p>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {lead.type === 'employer' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    erp.addJobOrder({
+                                      orderNo: `DL-${new Date().getFullYear()}-${String(
+                                        erp.jobOrders.length + 1
+                                      ).padStart(3, '0')}`,
+                                      clientName:
+                                        lead.fields['Company Name'] || lead.name,
+                                      sector:
+                                        lead.fields['Industry'] ||
+                                        lead.fields['Sector'] ||
+                                        'General Recruitment',
+                                      positions:
+                                        lead.fields['Required Job Positions'] ||
+                                        lead.summary,
+                                      headcountRequired:
+                                        Number(
+                                          lead.fields['Number of Employees Required'] ||
+                                            lead.fields['Workers Needed']
+                                        ) || 1,
+                                      headcountFilled: 0,
+                                      sourceCountry: 'Nepal & India',
+                                      targetDate: '',
+                                      status: 'Open',
+                                      notes: lead.fields['Additional Requirements'] || '',
+                                    });
+                                    data.updateLeadStatus(lead.id, 'Contacted');
+                                    showToast('Converted to ERP Job Order');
+                                  }}
+                                  className="rounded-full bg-gold-500 px-3 py-1 text-[11px] font-semibold text-navy-950 transition hover:bg-gold-400"
+                                >
+                                  → Job Order
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    erp.addCandidate({
+                                      fullName: lead.name,
+                                      trade:
+                                        lead.fields['Preferred Job Category'] ||
+                                        lead.fields['Sector'] ||
+                                        'Applicant',
+                                      nationality:
+                                        lead.fields['Current Location'] || 'Nepal',
+                                      passportNo: '',
+                                      phone: lead.phone,
+                                      clientAssigned: '',
+                                      stage: 'New',
+                                      salaryAed: 0,
+                                      targetDate: '',
+                                      notes: lead.summary,
+                                    });
+                                    data.updateLeadStatus(lead.id, 'Contacted');
+                                    showToast('Added to ERP Candidate Pipeline');
+                                  }}
+                                  className="rounded-full bg-navy-900 px-3 py-1 text-[11px] font-semibold text-gold-300 transition hover:bg-navy-800"
+                                >
+                                  → ERP Candidate
+                                </button>
+                              )}
                               <select
                                 value={lead.status}
                                 onChange={(e) =>
@@ -1696,21 +1894,20 @@ export function AdminPage() {
 
                 <div className="space-y-4 rounded-2xl border border-navy-900/10 bg-white p-6 shadow-sm sm:p-8">
                   <h2 className="font-display text-2xl font-semibold text-navy-900">
-                    Backup, Restore &amp; Reset
+                    Website CMS Backup &amp; Restore
                   </h2>
                   <p className="text-sm text-navy-700/80">
-                    Because this website stores admin edits in your browser’s{' '}
-                    <code className="rounded bg-slatebg px-1.5 py-0.5 text-xs">localStorage</code>,
-                    export a JSON backup anytime to transfer your changes or keep a safe copy.
+                    Export or restore all website pages, services, clients, leadership, FAQs, and
+                    contact settings stored in your browser.
                   </p>
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button type="button" onClick={handleExport} className="btn-gold !py-2.5 text-sm">
                       <Download className="h-4 w-4" />
-                      Export JSON Backup
+                      Export CMS Backup (JSON)
                     </button>
                     <label className="btn-outline-navy cursor-pointer !py-2.5 text-sm">
                       <Upload className="h-4 w-4" />
-                      Import JSON Backup
+                      Import CMS Backup
                       <input
                         type="file"
                         accept="application/json"
@@ -1733,14 +1930,89 @@ export function AdminPage() {
                       className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                     >
                       <RotateCcw className="h-4 w-4" />
-                      Reset to Defaults
+                      Reset CMS Defaults
+                    </button>
+                  </div>
+                </div>
+
+                {/* ERP & Accounting Full Data Backup */}
+                <div className="space-y-4 rounded-2xl border border-navy-900/10 bg-navy-950 p-6 text-white shadow-sm sm:p-8">
+                  <h2 className="font-display text-2xl font-semibold text-gold-300">
+                    ERP &amp; Accounting Data Backup
+                  </h2>
+                  <p className="text-sm text-white/75">
+                    Save or restore all ERP records in one file: <strong>Accounting</strong>,{' '}
+                    <strong>Revenue &amp; Expenses</strong>, <strong>Accounts</strong>,{' '}
+                    <strong>Client Ledger (Cash/Cheque/Transfer)</strong>,{' '}
+                    <strong>Job Orders</strong>, <strong>Invoices</strong>, and{' '}
+                    <strong>Staff &amp; Attendance</strong>.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const blob = new Blob([erp.exportErpJson()], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `saistone-erp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        showToast('Full ERP backup downloaded');
+                      }}
+                      className="btn-gold !py-2.5 text-sm"
+                    >
+                      <Download className="h-4 w-4" />
+                      Export ERP Backup (JSON)
+                    </button>
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20">
+                      <Upload className="h-4 w-4" />
+                      Import ERP Backup
+                      <input
+                        type="file"
+                        accept="application/json"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              const res = erp.importErpJson(reader.result);
+                              showToast(
+                                res.ok
+                                  ? 'ERP data restored successfully!'
+                                  : res.error || 'Import failed'
+                              );
+                            }
+                          };
+                          reader.readAsText(file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            'Reset ALL ERP & Accounting records back to initial defaults? Export a backup first!'
+                          )
+                        ) {
+                          erp.resetErp();
+                          showToast('ERP data reset to defaults');
+                        }
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full border border-red-400/35 bg-red-500/15 px-5 py-2.5 text-sm font-semibold text-red-200 transition hover:bg-red-500/25"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Reset ERP Data
                     </button>
                   </div>
                 </div>
               </div>
             )}
-          </main>
-        </div>
+        </main>
       </div>
     </div>
   );

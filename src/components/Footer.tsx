@@ -45,15 +45,13 @@ export function Footer() {
               >
                 <MessageCircle className="h-4 w-4" />
               </a>
-              <a
-                href={siteInfo.brochureUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/company-profile"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-white/85 transition hover:border-gold-400 hover:text-gold-300"
               >
                 <Download className="h-3.5 w-3.5" />
-                Company Profile (PDF, 57 MB)
-              </a>
+                Company Profile (8 Pages)
+              </Link>
             </div>
           </div>
 
@@ -117,6 +115,16 @@ export function Footer() {
               Specialized Services
             </h3>
             <ul className="mt-5 space-y-2.5 text-sm text-white/75">
+              <li>
+                <Link to="/recruitment-agency-dubai" className="transition hover:text-gold-300">
+                  Recruitment Agency Dubai
+                </Link>
+              </li>
+              <li>
+                <Link to="/manpower-supply-dubai" className="transition hover:text-gold-300">
+                  Manpower Supply Dubai
+                </Link>
+              </li>
               <li>
                 <Link to="/hr-consultancy-abu-dhabi" className="transition hover:text-gold-300">
                   HR Consultancy in Abu Dhabi
@@ -212,7 +220,7 @@ export function Footer() {
               Terms of Service
             </Link>
             <Link to="/admin" className="font-semibold text-gold-400 transition hover:text-gold-300">
-              Admin Login
+              Login
             </Link>
           </div>
         </div>

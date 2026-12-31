@@ -109,12 +109,12 @@ interface AdminCredentials {
 
 const DATA_STORAGE_KEY = 'saistone_cms_data_v1';
 const AUTH_STORAGE_KEY = 'saistone_admin_session_v1';
-const CREDS_STORAGE_KEY = 'saistone_admin_creds_v1';
+const CREDS_STORAGE_KEY = 'saistone_admin_creds_v2';
 const LEADS_STORAGE_KEY = 'saistone_leads_inbox_v1';
 
 const DEFAULT_CREDENTIALS: AdminCredentials = {
-  username: 'admin',
-  password: 'saistone2026',
+  username: 'info@saistoneconsultancy.com',
+  password: 'saistoneconsultancy@@2027',
 };
 
 export function getDefaultSiteContent(): SiteContentState {
@@ -147,7 +147,13 @@ function loadStoredContent(): SiteContentState {
         : defaults.ziaPartner,
       services: Array.isArray(parsed.services) ? parsed.services : defaults.services,
       clients: Array.isArray(parsed.clients) ? parsed.clients : defaults.clients,
-      leadership: Array.isArray(parsed.leadership) ? parsed.leadership : defaults.leadership,
+      leadership: Array.isArray(parsed.leadership)
+        ? parsed.leadership.map((member) => {
+            if (member.photo) return member;
+            const def = defaults.leadership.find((d) => d.name === member.name);
+            return def?.photo ? { ...member, photo: def.photo } : member;
+          })
+        : defaults.leadership,
       whyChoosePoints: Array.isArray(parsed.whyChoosePoints)
         ? parsed.whyChoosePoints
         : defaults.whyChoosePoints,

@@ -206,13 +206,20 @@ export function HomePage() {
               Your Trusted Partner for Recruitment, Manpower and HR Consultancy Solutions.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link to="/hire-talent" className="btn-gold">
+            <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <Link to="/hire-talent" className="btn-gold w-full justify-center sm:w-auto">
                 Hire Talent
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/careers" className="btn-outline-light">
+              <Link to="/careers" className="btn-outline-light w-full justify-center sm:w-auto">
                 Submit Your CV
+              </Link>
+              <Link
+                to="/company-profile?print=1"
+                className="btn-outline-light w-full justify-center sm:w-auto"
+              >
+                <Download className="h-4 w-4" />
+                Download Profile
               </Link>
             </div>
           </div>
@@ -323,16 +330,17 @@ export function HomePage() {
       </section>
 
       {/* LEAD-GEN DUAL PATHWAY */}
-      <section className="relative z-20 -mt-6 bg-white pb-12 pt-10 lg:py-14">
+      <section className="relative z-20 -mt-10 pb-12 pt-4 lg:py-16">
         <div className="container-x">
           <div className="grid gap-6 md:grid-cols-2">
             {/* Employer Lead Card */}
-            <div className="card-elevated flex flex-col justify-between border-gold-400/50 bg-navy-950 p-7 text-white sm:p-8">
+            <div className="card-elevated bg-luxury-mesh relative flex flex-col justify-between overflow-hidden border-gold-400/40 bg-navy-950 p-7 text-white shadow-2xl hover:-translate-y-1 sm:p-9">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent" />
               <div>
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-500/20 text-gold-300">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-500/20 text-gold-300 ring-1 ring-gold-400/30">
                   <Briefcase className="h-6 w-6" />
                 </div>
-                <span className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-300">
+                <span className="mt-5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">
                   For Employers &amp; Companies
                 </span>
                 <h2 className="mt-1.5 text-2xl font-semibold sm:text-3xl">
@@ -343,7 +351,7 @@ export function HomePage() {
                   pre-screened candidates across the UAE &amp; MENA region.
                 </p>
               </div>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/hire-talent" className="btn-gold !px-5 !py-2.5 text-xs sm:text-sm">
                   Hire Talent Form
                   <ArrowRight className="h-4 w-4" />
@@ -361,12 +369,13 @@ export function HomePage() {
             </div>
 
             {/* Candidate Lead Card */}
-            <div className="card-elevated flex flex-col justify-between p-7 sm:p-8">
+            <div className="card-elevated relative flex flex-col justify-between overflow-hidden bg-white p-7 shadow-xl hover:-translate-y-1 sm:p-9">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy-900 via-gold-500 to-navy-900" />
               <div>
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-gold-300">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-gold-300 shadow-md">
                   <UserCheck className="h-6 w-6" />
                 </div>
-                <span className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-600">
+                <span className="mt-5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-600">
                   For Job Seekers &amp; Students
                 </span>
                 <h2 className="mt-1.5 text-2xl font-semibold text-navy-900 sm:text-3xl">
@@ -377,7 +386,7 @@ export function HomePage() {
                   apply for our BHM &amp; DHM hospitality internship program.
                 </p>
               </div>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/careers" className="btn-navy !px-5 !py-2.5 text-xs sm:text-sm">
                   Submit Your CV
                   <ArrowRight className="h-4 w-4" />
@@ -811,7 +820,7 @@ export function HomePage() {
       {/* BOTTOM CTA */}
       <section className="pb-20 lg:pb-24">
         <div className="container-x">
-          <div className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-14 text-center text-white sm:px-12 sm:py-16 lg:px-20">
+          <div className="bg-luxury-mesh hero-grain relative overflow-hidden rounded-3xl bg-navy-950 px-6 py-16 text-center text-white shadow-2xl ring-1 ring-white/10 sm:px-12 sm:py-20 lg:px-20">
             <div className="pointer-events-none absolute -left-16 -top-16 h-60 w-60 rounded-full bg-gold-500/20 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-60 rounded-full bg-gold-500/15 blur-3xl" />
             <div className="relative z-10 mx-auto max-w-2xl">
@@ -828,15 +837,13 @@ export function HomePage() {
                   Partner With Us Today
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href={SITE_INFO.brochureUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/company-profile"
                   className="btn-outline-light"
                 >
                   <Download className="h-4 w-4" />
-                  Company Profile (57 MB)
-                </a>
+                  Company Profile (8 Pages)
+                </Link>
               </div>
             </div>
           </div>

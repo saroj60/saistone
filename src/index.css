@@ -62,12 +62,18 @@
   }
 
   .card-elevated {
-    @apply rounded-2xl border border-navy-900/10 bg-white shadow-[0_8px_30px_-14px_rgba(9,26,42,0.14)] transition-all duration-300;
+    @apply rounded-3xl border border-navy-900/10 bg-white shadow-[0_10px_36px_-18px_rgba(9,26,42,0.16)] transition-all duration-300 ease-out;
   }
 
   .card-elevated:hover {
-    @apply shadow-[0_18px_42px_-16px_rgba(9,26,42,0.22)];
+    @apply border-gold-400/50 shadow-[0_22px_48px_-18px_rgba(9,26,42,0.24)];
   }
+}
+
+.bg-luxury-mesh {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(197, 164, 94, 0.16), transparent 38%),
+    radial-gradient(circle at 88% 82%, rgba(39, 75, 117, 0.28), transparent 42%);
 }
 
 .bg-grid-subtle {
@@ -98,4 +104,35 @@
 .animate-hero-progress {
   transform-origin: left;
   animation: heroProgress 3.5s linear forwards;
+}
+
+/* Print-ready A4 Company Profile */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .profile-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+  }
+
+  .profile-page:last-of-type {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
 }

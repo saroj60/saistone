@@ -98,7 +98,9 @@ export function PageSEO({
           '@id': `${SITE_URL}/#organization`,
         },
         areaServed: [
+          { '@type': 'City', name: 'Dubai' },
           { '@type': 'City', name: 'Abu Dhabi' },
+          { '@type': 'City', name: 'Al Ain' },
           { '@type': 'Country', name: 'United Arab Emirates' },
           { '@type': 'Place', name: 'MENA Region' },
         ],
